@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/KasraRahimi/chemin"
 )
 
 // LogField selects which information to include in each request log line.
@@ -38,7 +40,7 @@ const (
 	// (e.g. "GET /users/{id}"). Unlike the path it does not vary with IDs,
 	// so it is useful for grouping logs by route. It is empty when no route
 	// matched, and only filled in when Logger wraps the router, as it does
-	// with Chemin.Use.
+	// with Chemin.Use or on a group.
 	LogPattern
 
 	// LogQuery logs the raw query string, as "query" (e.g. "page=2&sort=asc").
@@ -185,7 +187,7 @@ type LoggerConfig struct {
 //		Headers: []string{"X-Request-Id"},
 //		Skip:    func(r *http.Request) bool { return r.URL.Path == "/health" },
 //	}))
-func Logger(cfg LoggerConfig) func(http.Handler) http.Handler {
+func Logger(cfg LoggerConfig) chemin.Middleware {
 	if cfg.Message == "" {
 		cfg.Message = "request"
 	}

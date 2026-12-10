@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/KasraRahimi/chemin"
 )
 
 // AllowAll, used in CORSConfig.AllowedOrigins, AllowedMethods,
@@ -102,13 +104,17 @@ type CORSConfig struct {
 //		MaxAge:           time.Hour,
 //	}))
 //
-// Register it with Chemin.Use rather than on single routes: preflights use
-// the OPTIONS method, which routes registered with Get, Post and so on never
-// match, so only middleware that wraps the whole router sees them.
+// Register it with Chemin.Use, or on a group with Group or the group's Use,
+// rather than on single routes or through With: preflights use the OPTIONS
+// method, which routes registered with Get, Post and so on never match, so
+// only middleware that runs before routing (global or group middleware)
+// sees them.
+//
+//	api := ch.Group("/api", middlewares.DefaultCORS)
 //
 // CORS panics if cfg allows no origins, or asks for a combination browsers
 // refuse, so a mistake shows up when the server starts.
-func CORS(cfg CORSConfig) func(http.Handler) http.Handler {
+func CORS(cfg CORSConfig) chemin.Middleware {
 	c := newCORS(cfg)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
