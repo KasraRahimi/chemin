@@ -1,57 +1,44 @@
-package main
+// Package chemin is a small HTTP router built on net/http's ServeMux, with
+// middleware for the whole server, for groups of paths and for single routes.
+//
+//	ch := chemin.New(8080)
+//	ch.Use(middlewares.DefaultLogger, middlewares.Recoverer)
+//
+//	api := ch.Group("/api", middlewares.DefaultCORS)
+//	api.Get("/users", listUsers)
+//
+//	ch.ListenAndServe()
+package chemin
 
 import (
 	"fmt"
 	"net/http"
 )
 
+// Chemin is a server and its root Router. Use, Get, Group and the other
+// Router methods called on it apply to the whole server.
 type Chemin struct {
-	server     *http.Server
-	mux        *http.ServeMux
-	middleware []Middleware
+	*Router
+	server *http.Server
 }
 
+// New returns a Chemin that will listen on port.
 func New(port int) *Chemin {
-	addr := fmt.Sprintf(":%v", port)
-	mux := http.NewServeMux()
-	return &Chemin{
-		server: &http.Server{
-			Addr:    addr,
-			Handler: mux,
-		},
-		mux: mux,
+	ch := &Chemin{
+		Router: &Router{n: newNode("", nil)},
+		server: &http.Server{Addr: fmt.Sprintf(":%v", port)},
 	}
+	ch.server.Handler = ch
+	return ch
 }
 
-func (ch *Chemin) handle(method string, path string, h http.HandlerFunc, mws []Middleware) {
-	ch.mux.Handle(method+" "+path, chain(h, mws))
+// ServeHTTP serves a request through the server's middleware, groups and
+// routes, so a Chemin can also be used with httptest or another server.
+func (ch *Chemin) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	ch.n.ServeHTTP(w, r)
 }
 
-func (ch *Chemin) Use(mw ...Middleware) {
-	ch.middleware = append(ch.middleware, mw...)
-}
-
-func (ch *Chemin) Get(path string, h http.HandlerFunc, mws ...Middleware) {
-	ch.handle(http.MethodGet, path, h, mws)
-}
-
-func (ch *Chemin) Post(path string, h http.HandlerFunc, mws ...Middleware) {
-	ch.handle(http.MethodPost, path, h, mws)
-}
-
-func (ch *Chemin) Put(path string, h http.HandlerFunc, mws ...Middleware) {
-	ch.handle(http.MethodPut, path, h, mws)
-}
-
-func (ch *Chemin) Patch(path string, h http.HandlerFunc, mws ...Middleware) {
-	ch.handle(http.MethodPatch, path, h, mws)
-}
-
-func (ch *Chemin) Delete(path string, h http.HandlerFunc, mws ...Middleware) {
-	ch.handle(http.MethodDelete, path, h, mws)
-}
-
+// ListenAndServe starts the server; see http.Server.ListenAndServe.
 func (ch *Chemin) ListenAndServe() error {
-	ch.server.Handler = chain(ch.mux, ch.middleware)
 	return ch.server.ListenAndServe()
 }
