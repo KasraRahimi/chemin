@@ -1,4 +1,4 @@
-package main
+package chemin
 
 import (
 	"net/http"
