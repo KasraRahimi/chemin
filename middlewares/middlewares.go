@@ -1,13 +1,14 @@
 // Package middlewares holds ready-made middlewares for chemin.
 //
 // Each middleware has the signature func(http.Handler) http.Handler, so it
-// can be passed straight to Chemin.Use or to a single route:
+// can be passed straight to Chemin.Use, to a group, or to a single route:
 //
 //	ch.Use(middlewares.DefaultLogger, middlewares.Recoverer, middlewares.DefaultCORS)
 //
 // Put the logger before Recoverer, as above, so a recovered panic is logged as
-// the 500 response it becomes. Register CORS with Chemin.Use, not on single
-// routes, so it sees the OPTIONS preflights that no route matches.
+// the 500 response it becomes. Register CORS with Chemin.Use or on a group,
+// not on single routes, so it sees the OPTIONS preflights that no route
+// matches.
 package middlewares
 
 import "net/http"
