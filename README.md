@@ -77,3 +77,7 @@ Route paths keep their `ServeMux` meaning. In `admin := api.Group("/admin")`:
 - `chemin`: the router.
 - `chemin/middlewares`: logger, recoverer, CORS and header-name constants.
 - `chemin/respond`: JSON responses and JSON error envelopes.
+
+## License
+
+[MIT](LICENSE)
